@@ -3,30 +3,31 @@ const { angleToRadian } = require("./geometry");
 
 const createBackground = (screen, ground) => {
   const { shape } = ground;
+
   return {
-    isNight: false,
+    dayProgress: 0,
+    daySpeed: 1 / 37,
+
     stars: generateStars(30, screen, shape.y),
     clouds: generateClouds(20, screen, shape.y),
-    dayStartTime: r.GetTime(),
-    dayTime: 37,
+
     center: {
       x: shape.x + shape.width / 2,
       y: shape.y,
     },
+
     radius: screen.width / 2,
+
     sun: {
       x: 0,
       y: shape.y,
       radius: 30,
-      angle: 180,
-      speed: 5,
     },
+
     moon: {
       x: screen.width,
       y: shape.y,
       radius: 30,
-      angle: 180,
-      speed: 5,
     },
   };
 };
@@ -46,21 +47,41 @@ const generateStars = (count, screen, groundY) => {
   return clouds;
 };
 
-const drawStars = (stars, radius) => {
+const drawStars = (stars, radius, daylight) => {
+  const alpha = 255 * (1 - daylight);
+
+  const color = {
+    r: 255,
+    g: 255,
+    b: 255,
+    a: alpha,
+  };
+
   for (const star of stars) {
-    r.DrawCircle(star.x, star.y, radius, r.WHITE);
+    r.DrawCircle(star.x, star.y, radius, color);
   }
 };
 
 const generateClouds = (count, screen, groundY) => {
-  const stars = [];
+  const clouds = [];
   const { width } = screen;
   for (let i = 0; i < count; i++) {
     const x = Math.random() * width;
     const y = Math.random() * groundY - 200;
-    stars.push({ x, y });
+    clouds.push({ x, y });
   }
-  return stars;
+  return clouds;
+};
+
+const getCloudColor = (daylight) => {
+  const brightness = 80 + daylight * 175;
+
+  return {
+    r: brightness,
+    g: brightness,
+    b: brightness,
+    a: 255,
+  };
 };
 
 const drawCloud = (x, y, color) => {
@@ -70,45 +91,46 @@ const drawCloud = (x, y, color) => {
   r.DrawRectangle(x, y, 40, 15, color);
 };
 
-const drawBigCloud = (x, y, color) => {
-  r.DrawCircle(x, y, 30, color);
-  r.DrawRectangleRounded(
-    { x: x - 50, y: y - 7, width: 100, height: 40 },
-    3,
-    3,
-    color,
-  );
-};
-
 const drawClouds = (clouds, color) => {
   for (const cloud of clouds) {
     drawCloud(cloud.x, cloud.y, color);
-    // drawBigCloud(cloud.x, cloud.y, color);
   }
 };
 
-const updateSun = (sun, center, radius, dt) => {
-  sun.angle -= sun.speed * dt;
-  sun.x = center.x - Math.cos(angleToRadian(sun.angle)) * radius;
-  sun.y = center.y - Math.sin(angleToRadian(sun.angle)) * radius;
+const updateSun = (sun, center, radius, progress) => {
+  const angle = Math.PI * 2 * progress;
+
+  sun.x = center.x - Math.cos(angle) * radius;
+  sun.y = center.y - Math.sin(angle) * radius;
 };
 
-const updateMoon = (moon, center, radius, dt) => {
-  moon.angle -= moon.speed * dt;
-  moon.x = center.x - Math.cos(angleToRadian(moon.angle)) * radius;
-  moon.y = center.y + Math.sin(angleToRadian(moon.angle)) * radius;
+const updateMoon = (moon, center, radius, progress) => {
+  const angle = Math.PI * 2 * progress + Math.PI;
+
+  moon.x = center.x - Math.cos(angle) * radius;
+  moon.y = center.y - Math.sin(angle) * radius;
 };
 
-const updateBackground = (background, dt, screen, ground) => {
-  const { sun, moon, center, radius } = background;
+const updateBackground = (background, dt) => {
+  background.dayProgress += background.daySpeed * dt;
 
-  if (r.GetTime() - background.dayStartTime >= background.dayTime) {
-    background.dayStartTime = r.GetTime();
-    toggleDayNight(background);
+  if (background.dayProgress >= 1) {
+    background.dayProgress -= 1;
   }
 
-  updateSun(sun, center, radius, dt);
-  updateMoon(moon, center, radius, dt);
+  updateSun(
+    background.sun,
+    background.center,
+    background.radius,
+    background.dayProgress,
+  );
+
+  updateMoon(
+    background.moon,
+    background.center,
+    background.radius,
+    background.dayProgress,
+  );
 };
 
 const drawSun = (sun) => {
@@ -132,20 +154,25 @@ const getSkyColor = (sun, groundY, radius) => {
   };
 };
 
+const getDaylight = (progress) => {
+  const angle = progress * Math.PI * 2;
+
+  return Math.max(0, Math.sin(angle));
+};
+
 const drawBackground = (background) => {
-  const { stars, clouds, sun, moon, isNight, center, radius } = background;
+  const { stars, clouds, sun, moon, isNight, center, radius, dayProgress } =
+    background;
 
   const skyColor = getSkyColor(sun, center.y, radius);
+  const daylight = getDaylight(dayProgress);
+  const cloudColor = getCloudColor(daylight);
   r.ClearBackground(skyColor);
 
-  if (isNight) {
-    drawMoon(moon);
-    drawStars(stars, 3);
-    drawClouds(clouds, r.GRAY);
-  } else {
-    drawSun(sun);
-    drawClouds(clouds, r.WHITE);
-  }
+  drawMoon(moon);
+  drawSun(sun);
+  drawStars(stars, 3, daylight);
+  drawClouds(clouds, cloudColor);
 };
 
 module.exports = {
