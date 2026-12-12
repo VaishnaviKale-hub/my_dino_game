@@ -6,7 +6,6 @@ const {
   createBackground,
   drawBackground,
   updateBackground,
-  toggleDayNight,
 } = require("./background.js");
 
 const running = () => !r.WindowShouldClose();
@@ -53,11 +52,8 @@ const isAnyPressed = (...keys) => {
 
 const isjumpTriggered = () => isAnyPressed(r.KEY_SPACE, r.KEY_W, r.KEY_UP);
 
-shouldChangeBackground = () => isAnyPressed(r.KEY_D);
-
 const handleInput = (jumpConfig, background) => {
   if (isjumpTriggered()) d.makeDinoJump(jumpConfig);
-  if (shouldChangeBackground()) toggleDayNight(background);
 };
 
 const updateGame = (world) => {

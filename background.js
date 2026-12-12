@@ -6,7 +6,7 @@ const createBackground = (screen, ground) => {
 
   return {
     dayProgress: 0,
-    daySpeed: 1 / 37,
+    daySpeed: 1 / 60,
 
     stars: generateStars(30, screen, shape.y),
     clouds: generateClouds(20, screen, shape.y),
@@ -30,10 +30,6 @@ const createBackground = (screen, ground) => {
       radius: 30,
     },
   };
-};
-
-const toggleDayNight = (background) => {
-  background.isNight = !background.isNight;
 };
 
 const generateStars = (count, screen, groundY) => {
@@ -161,8 +157,7 @@ const getDaylight = (progress) => {
 };
 
 const drawBackground = (background) => {
-  const { stars, clouds, sun, moon, isNight, center, radius, dayProgress } =
-    background;
+  const { stars, clouds, sun, moon, center, radius, dayProgress } = background;
 
   const skyColor = getSkyColor(sun, center.y, radius);
   const daylight = getDaylight(dayProgress);
@@ -180,5 +175,4 @@ module.exports = {
   generateStars,
   drawBackground,
   updateBackground,
-  toggleDayNight,
 };
