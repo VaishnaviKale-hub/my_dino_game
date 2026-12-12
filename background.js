@@ -35,6 +35,23 @@ const toggleDayNight = (background) => {
   background.isNight = !background.isNight;
 };
 
+const generateStars = (count, screen, groundY) => {
+  const clouds = [];
+  const { width } = screen;
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * width;
+    const y = Math.random() * groundY - 100;
+    clouds.push({ x, y });
+  }
+  return clouds;
+};
+
+const drawStars = (stars, radius) => {
+  for (const star of stars) {
+    r.DrawCircle(star.x, star.y, radius, r.WHITE);
+  }
+};
+
 const generateClouds = (count, screen, groundY) => {
   const stars = [];
   const { width } = screen;
@@ -95,34 +112,32 @@ const updateBackground = (background, dt, screen, ground) => {
 };
 
 const drawSun = (sun) => {
-  r.ClearBackground(r.SKYBLUE);
   r.DrawCircle(sun.x, sun.y, sun.radius, r.YELLOW);
 };
 
-const generateStars = (count, screen, groundY) => {
-  const clouds = [];
-  const { width } = screen;
-  for (let i = 0; i < count; i++) {
-    const x = Math.random() * width;
-    const y = Math.random() * groundY - 100;
-    clouds.push({ x, y });
-  }
-  return clouds;
-};
-
-const drawStars = (stars, radius) => {
-  for (const star of stars) {
-    r.DrawCircle(star.x, star.y, radius, r.WHITE);
-  }
-};
-
 const drawMoon = (moon) => {
-  r.ClearBackground(r.BLACK);
   r.DrawCircle(moon.x, moon.y, moon.radius, r.WHITE);
 };
 
+const getSkyColor = (sun, groundY, radius) => {
+  const height = (groundY - sun.y) / radius;
+
+  const brightness = Math.max(0, Math.min(1, height));
+
+  return {
+    r: 20 + brightness * 115,
+    g: 35 + brightness * 170,
+    b: 70 + brightness * 165,
+    a: 255,
+  };
+};
+
 const drawBackground = (background) => {
-  const { stars, clouds, sun, moon, isNight } = background;
+  const { stars, clouds, sun, moon, isNight, center, radius } = background;
+
+  const skyColor = getSkyColor(sun, center.y, radius);
+  r.ClearBackground(skyColor);
+
   if (isNight) {
     drawMoon(moon);
     drawStars(stars, 3);

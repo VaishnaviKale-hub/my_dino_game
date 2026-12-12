@@ -108,7 +108,6 @@ const draw = (world) => {
   const { dino, gravity, game, ground, obstacles, screen, background } = world;
 
   r.BeginDrawing();
-  r.ClearBackground(r.WHITE);
   drawBackground(background);
   g.drawGround(ground);
   d.drawDino(dino);
