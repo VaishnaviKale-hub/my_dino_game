@@ -52,13 +52,14 @@ const isAnyPressed = (...keys) => {
 
 const isjumpTriggered = () => isAnyPressed(r.KEY_SPACE, r.KEY_W, r.KEY_UP);
 
-const handleInput = (jumpConfig, background) => {
+const handleInput = (jumpConfig) => {
   if (isjumpTriggered()) d.makeDinoJump(jumpConfig);
 };
 
 const updateGame = (world) => {
   const { screen, ground, dino, gravity, obstacles, game, background } = world;
   const deltaTime = r.GetFrameTime();
+
   updateBackground(background, deltaTime, screen, ground);
 
   if (d.isDinoCollide(dino.shape, obstacles)) {
@@ -71,7 +72,7 @@ const updateGame = (world) => {
 };
 
 const update = (world) => {
-  handleInput(world.dino.jumpConfig, world.background);
+  handleInput(world.dino.jumpConfig);
   updateGame(world);
 };
 

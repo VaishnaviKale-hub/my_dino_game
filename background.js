@@ -8,7 +8,7 @@ const createBackground = (screen, ground) => {
     dayProgress: 0,
     daySpeed: 1 / 60,
 
-    stars: generateStars(30, screen, shape.y),
+    stars: generateStars(40, screen, shape.y),
     clouds: generateClouds(20, screen, shape.y),
 
     center: {
@@ -35,6 +35,7 @@ const createBackground = (screen, ground) => {
 const generateStars = (count, screen, groundY) => {
   const clouds = [];
   const { width } = screen;
+
   for (let i = 0; i < count; i++) {
     const x = Math.random() * width;
     const y = Math.random() * groundY - 100;
@@ -61,6 +62,7 @@ const drawStars = (stars, radius, daylight) => {
 const generateClouds = (count, screen, groundY) => {
   const clouds = [];
   const { width } = screen;
+
   for (let i = 0; i < count; i++) {
     const x = Math.random() * width;
     const y = Math.random() * groundY - 200;
@@ -93,44 +95,54 @@ const drawClouds = (clouds, color) => {
   }
 };
 
-const updateSun = (sun, center, radius, progress) => {
-  const angle = Math.PI * 2 * progress;
+const updateSun = (sun, center, radius, dayProgress) => {
+  const angle = Math.PI * 2 * dayProgress;
 
   sun.x = center.x - Math.cos(angle) * radius;
   sun.y = center.y - Math.sin(angle) * radius;
 };
 
-const updateMoon = (moon, center, radius, progress) => {
-  const angle = Math.PI * 2 * progress + Math.PI;
+const updateMoon = (moon, center, radius, dayProgress) => {
+  const angle = Math.PI * 2 * dayProgress + Math.PI;
 
   moon.x = center.x - Math.cos(angle) * radius;
   moon.y = center.y - Math.sin(angle) * radius;
 };
 
-const updateBackground = (background, dt) => {
-  background.dayProgress += background.daySpeed * dt;
-
-  if (background.dayProgress >= 1) {
-    background.dayProgress -= 1;
-  }
-
-  updateSun(
-    background.sun,
-    background.center,
-    background.radius,
-    background.dayProgress,
-  );
-
-  updateMoon(
-    background.moon,
-    background.center,
-    background.radius,
-    background.dayProgress,
-  );
+const isnewDayStarted = (dayProgress) => {
+  return dayProgress >= 1;
 };
 
-const drawSun = (sun) => {
-  r.DrawCircle(sun.x, sun.y, sun.radius, r.YELLOW);
+const updateBackground = (background, dt) => {
+  const { sun, moon, daySpeed, center, radius } = background;
+  background.dayProgress += daySpeed * dt;
+
+  if (isnewDayStarted(background.dayProgress)) {
+    background.dayProgress = 0;
+  }
+
+  updateSun(sun, center, radius, background.dayProgress);
+
+  updateMoon(moon, center, radius, background.dayProgress);
+};
+
+const getSunColor = (daylight) => {
+  const red = 255;
+  const green = 140 + daylight * 115;
+  const blue = daylight * 80;
+
+  return {
+    r: red,
+    g: green,
+    b: blue,
+    a: 255,
+  };
+};
+
+const drawSun = (sun, daylight) => {
+  const color = getSunColor(daylight);
+
+  r.DrawCircle(sun.x, sun.y, sun.radius, color);
 };
 
 const drawMoon = (moon) => {
@@ -150,8 +162,8 @@ const getSkyColor = (sun, groundY, radius) => {
   };
 };
 
-const getDaylight = (progress) => {
-  const angle = progress * Math.PI * 2;
+const getDaylight = (dayProgress) => {
+  const angle = dayProgress * Math.PI * 2;
 
   return Math.max(0, Math.sin(angle));
 };
@@ -165,8 +177,8 @@ const drawBackground = (background) => {
   r.ClearBackground(skyColor);
 
   drawMoon(moon);
-  drawSun(sun);
-  drawStars(stars, 3, daylight);
+  drawSun(sun, daylight);
+  drawStars(stars, 2, daylight);
   drawClouds(clouds, cloudColor);
 };
 
