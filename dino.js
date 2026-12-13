@@ -20,8 +20,8 @@ const drawDino = ({ shape, color, texture }) => {
   // r.DrawRectangleRec(shape, color);
   r.DrawTextureEx(
     texture,
-    { x: shape.x - 20, y: shape.y - 28 },
-    10,
+    { x: shape.x - 20, y: shape.y - 20 },
+    0,
     0.07,
     r.WHITE,
   );

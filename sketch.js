@@ -63,13 +63,12 @@ const handleInput = (jumpConfig) => {
 const updateGame = (world) => {
   const { screen, ground, dino, gravity, obstacles, game, background } = world;
   const deltaTime = r.GetFrameTime();
+  updateBackground(background, deltaTime, screen, ground);
 
   if (d.isDinoCollide(dino.shape, obstacles)) {
     game.isGameOver = true;
     return;
   }
-
-  updateBackground(background, deltaTime, screen, ground);
 
   r.UpdateMusicStream(game.bgm);
 
@@ -111,8 +110,7 @@ const draw = (world) => {
   const { dino, gravity, game, ground, obstacles, screen, background } = world;
 
   r.BeginDrawing();
-  drawBackground(background);
-  g.drawGround(ground);
+  drawBackground(background, ground);
   d.drawDino(dino);
   o.drawObstacles(obstacles);
 

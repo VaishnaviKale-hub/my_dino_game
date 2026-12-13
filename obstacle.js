@@ -14,7 +14,7 @@ const createObstacle = (x, groundLevel) => {
   const height = r.GetRandomValue(32, 48);
   const color = r.RED;
   const velocity = { x: 250, y: 0 };
-  const gap = g.getRandom(150, 300);
+  const gap = g.getRandom(150, 250);
   const y = groundLevel - height;
   const randomIndex = r.GetRandomValue(0, 1);
   const texture = [textures.cactus, textures.cactusPair][randomIndex];

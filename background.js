@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { drawGround } = require("./ground");
 
 const createBackground = (screen, ground) => {
   const { shape } = ground;
@@ -9,6 +10,7 @@ const createBackground = (screen, ground) => {
 
     stars: generateStars(40, screen, shape.y),
     clouds: generateClouds(30, screen, shape.y),
+    soil: generateSoil(50, screen, shape.y),
 
     center: {
       x: shape.x + shape.width / 2,
@@ -29,6 +31,25 @@ const createBackground = (screen, ground) => {
       radius: 30,
     },
   };
+};
+
+const generateSoil = (total, screen, groundY) => {
+  const soil = [];
+  for (let count = 0; count < total; count++) {
+    const x = r.GetRandomValue(0, screen.width);
+    const y = r.GetRandomValue(groundY, screen.height);
+    const width = r.GetRandomValue(5, 15);
+    const height = r.GetRandomValue(2, 10);
+
+    soil.push({ x, y, width, height });
+  }
+  return soil;
+};
+
+const drawSoil = (soil, color) => {
+  soil.forEach((element) => {
+    r.DrawRectangleRec(element, color);
+  });
 };
 
 const generateStars = (count, screen, groundY) => {
@@ -167,8 +188,9 @@ const getDaylight = (dayProgress) => {
   return Math.max(0, Math.sin(angle));
 };
 
-const drawBackground = (background) => {
-  const { stars, clouds, sun, moon, center, radius, dayProgress } = background;
+const drawBackground = (background, ground) => {
+  const { stars, clouds, soil, sun, moon, center, radius, dayProgress } =
+    background;
 
   const skyColor = getSkyColor(sun, center.y, radius);
   const daylight = getDaylight(dayProgress);
@@ -179,6 +201,8 @@ const drawBackground = (background) => {
   drawMoon(moon);
   drawSun(sun, daylight);
   drawClouds(clouds, cloudColor);
+  drawGround(ground);
+  drawSoil(soil, r.BROWN);
 };
 
 module.exports = {
