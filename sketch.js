@@ -44,7 +44,8 @@ const setup = () => {
       height: 50,
     },
     score: 0,
-    bgm: r.LoadMusicStream("sounds/dinoJump.ogg"),
+    bgm: r.LoadMusicStream("sounds/game.ogg"),
+    gameOverSound: r.LoadSound("sounds/game_over.wav"),
   };
 
   r.PlayMusicStream(game.bgm);
@@ -86,6 +87,7 @@ const drawDebug = (score) => {
 
 const drawStatus = (game, screen) => {
   if (!game.isGameOver) return;
+  r.PlaySound(game.gameOverSound);
 
   r.DrawText("GAME OVER!", screen.width / 5, screen.height / 3, 100, r.RED);
   r.DrawRectangleRec(game.restart, r.WHITE);
