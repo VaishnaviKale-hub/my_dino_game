@@ -14,6 +14,7 @@ const isjumpTriggered = () => isAnyPressed(r.KEY_SPACE, r.KEY_W, r.KEY_UP);
 const handleInput = (jumpConfig) => {
   if (isjumpTriggered()) makeDinoJump(jumpConfig);
 };
+
 const checkCollision = (rect, mousePosition) => {
   return (
     mousePosition.x >= rect.x &&
