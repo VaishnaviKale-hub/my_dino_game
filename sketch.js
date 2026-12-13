@@ -59,6 +59,7 @@ const updateGame = (world) => {
 
   if (d.isDinoCollide(dino.shape, obstacles)) {
     game.isGameOver = true;
+    r.PlaySound(game.gameOverSound);
     return;
   }
 
@@ -71,6 +72,7 @@ const updateGame = (world) => {
 };
 
 const update = (world) => {
+  if (world.game.isGameOver) return;
   handleInput(world.dino.jumpConfig);
   updateGame(world);
 };
@@ -87,7 +89,6 @@ const drawDebug = (score) => {
 
 const drawStatus = (game, screen) => {
   if (!game.isGameOver) return;
-  r.PlaySound(game.gameOverSound);
 
   r.DrawText("GAME OVER!", screen.width / 5, screen.height / 3, 100, r.RED);
   r.DrawRectangleRec(game.restart, r.WHITE);
@@ -115,6 +116,7 @@ const draw = (world) => {
 };
 
 const teardown = (game) => {
+  r.UnloadSound(game.gameOverSound);
   r.UnloadMusicStream(game.bgm);
   r.CloseAudioDevice();
   r.CloseWindow();
