@@ -1,5 +1,4 @@
 const r = require("raylib");
-const { angleToRadian } = require("./geometry");
 
 const createBackground = (screen, ground) => {
   const { shape } = ground;
@@ -9,7 +8,7 @@ const createBackground = (screen, ground) => {
     daySpeed: 1 / 60,
 
     stars: generateStars(40, screen, shape.y),
-    clouds: generateClouds(20, screen, shape.y),
+    clouds: generateClouds(30, screen, shape.y),
 
     center: {
       x: shape.x + shape.width / 2,
@@ -176,9 +175,9 @@ const drawBackground = (background) => {
   const cloudColor = getCloudColor(daylight);
   r.ClearBackground(skyColor);
 
+  drawStars(stars, 2, daylight);
   drawMoon(moon);
   drawSun(sun, daylight);
-  drawStars(stars, 2, daylight);
   drawClouds(clouds, cloudColor);
 };
 

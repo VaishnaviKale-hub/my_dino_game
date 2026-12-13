@@ -16,6 +16,8 @@ const setup = () => {
   r.SetTraceLogLevel(r.LOG_NONE);
   r.InitWindow(screen.width, screen.height, "Dino");
   r.SetTargetFPS(screen.fps);
+  r.InitAudioDevice();
+  o.loadTextures();
 
   const gravity = { x: 0, y: 2050 };
   const ground = g.createGround(
@@ -39,7 +41,9 @@ const setup = () => {
   const game = {
     isGameOver: false,
     score: 0,
+    bgm: r.LoadMusicStream("sounds/dinoJump.ogg"),
   };
+  r.PlayMusicStream(game.bgm);
 
   return { screen, background, ground, dino, obstacles, gravity, game };
 };
@@ -60,12 +64,14 @@ const updateGame = (world) => {
   const { screen, ground, dino, gravity, obstacles, game, background } = world;
   const deltaTime = r.GetFrameTime();
 
-  updateBackground(background, deltaTime, screen, ground);
-
   if (d.isDinoCollide(dino.shape, obstacles)) {
     game.isGameOver = true;
     return;
   }
+
+  updateBackground(background, deltaTime, screen, ground);
+
+  r.UpdateMusicStream(game.bgm);
 
   d.updateDino(dino, gravity, deltaTime);
   o.updateObstacles(obstacles, deltaTime, game);
@@ -116,7 +122,9 @@ const draw = (world) => {
   r.EndDrawing();
 };
 
-const teardown = () => {
+const teardown = (game) => {
+  r.UnloadMusicStream(game.bgm);
+  r.CloseAudioDevice();
   r.CloseWindow();
 };
 

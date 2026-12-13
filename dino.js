@@ -12,10 +12,20 @@ const createDino = (x, groundY, width, height, color, velocity) => {
       jumpVelocity: { x: 0, y: velocity },
       isJumping: false,
     },
+    texture: r.LoadTexture("images/tall_dino.png"),
   };
 };
 
-const drawDino = ({ shape, color }) => r.DrawRectangleRec(shape, color);
+const drawDino = ({ shape, color, texture }) => {
+  // r.DrawRectangleRec(shape, color);
+  r.DrawTextureEx(
+    texture,
+    { x: shape.x - 20, y: shape.y - 28 },
+    10,
+    0.07,
+    r.WHITE,
+  );
+};
 
 const makeDinoJump = (jumpConfig) => {
   const {

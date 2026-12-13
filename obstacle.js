@@ -1,13 +1,23 @@
 const r = require("raylib");
 const g = require("./geometry");
+let textures;
+
+const loadTextures = () => {
+  textures = {
+    cactus: r.LoadTexture("./images/cactus.png"),
+    cactusPair: r.LoadTexture("./images/cactus_pair.png"),
+  };
+};
 
 const createObstacle = (x, groundLevel) => {
-  const width = g.getRandom(16, 48);
-  const height = g.getRandom(32, 48);
+  const width = r.GetRandomValue(16, 32);
+  const height = r.GetRandomValue(32, 48);
   const color = r.RED;
-  const velocity = { x: 200, y: 0 };
-  const gap = g.getRandom(110, 250);
+  const velocity = { x: 250, y: 0 };
+  const gap = g.getRandom(150, 300);
   const y = groundLevel - height;
+  const randomIndex = r.GetRandomValue(0, 1);
+  const texture = [textures.cactus, textures.cactusPair][randomIndex];
 
   return {
     shape: { x, y, width, height },
@@ -16,6 +26,7 @@ const createObstacle = (x, groundLevel) => {
     startX: x,
     groundLevel,
     gap,
+    texture,
   };
 };
 
@@ -58,7 +69,16 @@ const updateObstacles = (obstacles, deltaTime, game) => {
   }
 };
 
-const drawObstacle = ({ shape, color }) => r.DrawRectangleRec(shape, color);
+const drawObstacle = ({ shape, color, texture }) => {
+  // r.DrawRectangleRec(shape, color);
+  r.DrawTextureEx(
+    texture,
+    { x: shape.x - 20, y: shape.y - 20 },
+    0,
+    0.06,
+    r.WHITE,
+  );
+};
 
 const drawObstacles = (obstacles) => {
   for (const obstacle of obstacles) {
@@ -67,6 +87,7 @@ const drawObstacles = (obstacles) => {
 };
 
 module.exports = {
+  loadTextures,
   createObstacle,
   drawObstacle,
   drawObstacles,
