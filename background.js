@@ -85,7 +85,7 @@ const generateClouds = (count, screen, groundY) => {
 
   for (let i = 0; i < count; i++) {
     const x = Math.random() * width;
-    const y = Math.random() * groundY - 200;
+    const y = Math.random() * groundY - 100;
     clouds.push({ x, y });
   }
   return clouds;

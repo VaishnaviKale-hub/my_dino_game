@@ -2,11 +2,8 @@ const r = require("raylib");
 const g = require("./ground.js");
 const d = require("./dino.js");
 const o = require("./obstacle.js");
-const {
-  createBackground,
-  drawBackground,
-  updateBackground,
-} = require("./background.js");
+const b = require("./background.js");
+const { handleInput, restartGame } = require("./game.js");
 
 const running = () => !r.WindowShouldClose();
 
@@ -33,42 +30,38 @@ const setup = () => {
     },
   );
 
-  const background = createBackground(screen, ground);
+  const background = b.createBackground(screen, ground);
 
   const dino = d.createDino(100, ground.shape.y, 32, 64, r.DARKGREEN, -700);
   const obstacles = [o.createObstacle(screen.width, ground.shape.y)];
 
   const game = {
     isGameOver: false,
+    restart: {
+      x: screen.width / 2.5,
+      y: screen.height / 2,
+      width: 180,
+      height: 50,
+    },
     score: 0,
     bgm: r.LoadMusicStream("sounds/dinoJump.ogg"),
   };
+
   r.PlayMusicStream(game.bgm);
 
   return { screen, background, ground, dino, obstacles, gravity, game };
 };
 
-const isAnyPressed = (...keys) => {
-  for (const key of keys) {
-    if (r.IsKeyPressed(key)) return true;
-  }
-};
-
-const isjumpTriggered = () => isAnyPressed(r.KEY_SPACE, r.KEY_W, r.KEY_UP);
-
-const handleInput = (jumpConfig) => {
-  if (isjumpTriggered()) d.makeDinoJump(jumpConfig);
-};
-
 const updateGame = (world) => {
   const { screen, ground, dino, gravity, obstacles, game, background } = world;
   const deltaTime = r.GetFrameTime();
-  updateBackground(background, deltaTime, screen, ground);
 
   if (d.isDinoCollide(dino.shape, obstacles)) {
     game.isGameOver = true;
     return;
   }
+
+  b.updateBackground(background, deltaTime, screen, ground);
 
   r.UpdateMusicStream(game.bgm);
 
@@ -81,41 +74,40 @@ const update = (world) => {
   updateGame(world);
 };
 
-const drawDebug = (dino, gravity, score) => {
-  const color = r.BLACK;
-  const {
-    jumpConfig,
-    jumpConfig: { jumpVelocity },
-  } = dino;
-  const height = jumpVelocity.y ** 2 / (2 * gravity.y);
-
-  r.DrawText(`gravity: ${gravity.y}`, 20, 600, 20, color);
-  r.DrawText(`height: ${height}`, 650, 600, 20, color);
+const drawDebug = (score) => {
   r.DrawText(
-    `current velocity: ${Math.floor(jumpConfig.velocity.y)}`,
-    20,
-    650,
-    20,
-    color,
+    `Score: ${score}`,
+    r.GetScreenWidth() - (r.MeasureText(`Score: ${score}`, 40) + 30),
+    r.GetScreenHeight() - 50,
+    40,
+    r.BLACK,
   );
-  r.DrawText(`Score: ${score}`, 650, 650, 20, color);
 };
 
-const drawStatus = (game, screenWidth) => {
+const drawStatus = (game, screen) => {
   if (!game.isGameOver) return;
-  r.DrawText("GAME OVER!", screenWidth / 3, 50, 40, r.RED);
+
+  r.DrawText("GAME OVER!", screen.width / 5, screen.height / 3, 100, r.RED);
+  r.DrawRectangleRec(game.restart, r.WHITE);
+  r.DrawRectangleLinesEx(game.restart, 5, r.BLACK);
+  r.DrawText("Restart", game.restart.x + 10, game.restart.y + 5, 40, r.BLACK);
 };
 
 const draw = (world) => {
-  const { dino, gravity, game, ground, obstacles, screen, background } = world;
+  const { dino, game, ground, obstacles, screen, background } = world;
 
   r.BeginDrawing();
-  drawBackground(background, ground);
+  b.drawBackground(background, ground);
+
   d.drawDino(dino);
   o.drawObstacles(obstacles);
 
-  drawDebug(dino, gravity, game.score, background);
-  drawStatus(game, screen.width);
+  drawDebug(game.score);
+
+  if (game.isGameOver) {
+    drawStatus(game, screen);
+    restartGame(world);
+  }
 
   r.EndDrawing();
 };
