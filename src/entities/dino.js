@@ -1,4 +1,5 @@
 const r = require("raylib");
+const { isJumpTriggered } = require("../inputs");
 
 const isOverlap = (range1Start, range1End, range2Start, range2End) => {
   return (
@@ -50,6 +51,10 @@ const createDino = (x, ground, width, height, color, jumpVelocity) => {
     }
   };
 
+  const handleInput = () => {
+    if (isJumpTriggered()) makeJump();
+  };
+
   const resetJump = () => {
     shape.y = jumpConfig.posY;
 
@@ -93,6 +98,7 @@ const createDino = (x, ground, width, height, color, jumpVelocity) => {
     color,
     texture,
     drawDino,
+    handleInput,
     makeJump,
     update,
     isCollide,

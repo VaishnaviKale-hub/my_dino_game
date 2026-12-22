@@ -7,7 +7,11 @@ const { isRestartButtonClicked } = require("./inputs.js");
 const { createBackground } = require("./entities/background.js");
 
 const createGame = (screen) => {
-  const gravity = { x: 0, y: 2050 };
+  const gravity = {
+    x: 0,
+    y: 2050,
+  };
+
   const ground = createGround(
     0,
     screen.height - screen.height / 3,
@@ -21,61 +25,134 @@ const createGame = (screen) => {
     },
   );
 
-  const background = createBackground(screen, ground);
+  let background = createBackground(screen, ground);
 
-  const dino = createDino(100, ground, 32, 64, r.DARKGREEN, -700);
-  const obstacles = [createObstacle(screen.width, ground)];
+  let dino = createDino(100, ground, 32, 64, r.DARKGREEN, -700);
+
+  let obstacles = [createObstacle(screen.width, ground)];
+  // loadTextures();
 
   const game = {
     isGameOver: false,
+
     restart: {
       x: screen.width / 2.5,
       y: screen.height / 2,
       width: 180,
       height: 50,
     },
+
     score: 0,
+
     bgm: r.LoadMusicStream("./src/sounds/game.ogg"),
+
     gameOverSound: r.LoadSound("./src/sounds/game_over.wav"),
   };
 
-  return { gravity, ground, background, dino, obstacles, game };
-};
+  r.PlayMusicStream(game.bgm);
 
-const updateGame = (world) => {
-  const { dino, gravity, obstacles, game, background } = world;
-  const deltaTime = r.GetFrameTime();
+  const handleDinoInput = () => {
+    dino.handleInput();
+  };
 
-  if (dino.isCollide(obstacles)) {
-    game.isGameOver = true;
-    r.PlaySound(game.gameOverSound);
-    return;
-  }
+  const update = () => {
+    const deltaTime = r.GetFrameTime();
 
-  background.update(deltaTime);
-  r.UpdateMusicStream(game.bgm);
+    if (dino.isCollide(obstacles)) {
+      game.isGameOver = true;
+      r.PlaySound(game.gameOverSound);
+      return;
+    }
 
-  dino.update(gravity, deltaTime);
-  updateObstacles(obstacles, deltaTime, game);
-};
+    background.update(deltaTime);
 
-const restartGame = (world) => {
-  const { game } = world;
-  if (!isRestartButtonClicked(game.restart)) return;
-  resetGame(world);
-};
+    r.UpdateMusicStream(game.bgm);
 
-const resetGame = (world) => {
-  world.background = createBackground(world.screen, world.ground);
+    dino.update(gravity, deltaTime);
 
-  world.dino = createDino(100, world.ground, 32, 64, r.DARKGREEN, -700);
-  world.obstacles = [createObstacle(world.screen.width, world.ground)];
-  world.game.isGameOver = false;
-  world.game.score = 0;
+    updateObstacles(obstacles, deltaTime, game);
+  };
+
+  const reset = () => {
+    background = createBackground(screen, ground);
+
+    dino = createDino(100, ground, 32, 64, r.DARKGREEN, -700);
+
+    obstacles = [createObstacle(screen.width, ground)];
+
+    game.isGameOver = false;
+    game.score = 0;
+  };
+
+  const restart = () => {
+    if (!isRestartButtonClicked(game.restart)) return;
+
+    reset();
+  };
+
+  const drawDebug = () => {
+    const text = `Score: ${game.score}`;
+
+    r.DrawText(
+      text,
+      r.GetScreenWidth() - (r.MeasureText(text, 40) + 30),
+      r.GetScreenHeight() - 50,
+      40,
+      r.BLACK,
+    );
+  };
+
+  const drawObstacles = () => {
+    obstacles.forEach((obstacle) => {
+      obstacle.draw();
+    });
+  };
+
+  const drawStatus = () => {
+    if (!game.isGameOver) return;
+
+    r.DrawText("GAME OVER!", screen.width / 5, screen.height / 3, 100, r.RED);
+
+    r.DrawRectangleRec(game.restart, r.WHITE);
+
+    r.DrawRectangleLinesEx(game.restart, 5, r.BLACK);
+
+    r.DrawText("Restart", game.restart.x + 10, game.restart.y + 5, 40, r.BLACK);
+
+    r.DrawText(
+      "Click R To",
+      game.restart.x + 5,
+      game.restart.y - 30,
+      30,
+      r.WHITE,
+    );
+  };
+
+  const draw = () => {
+    background.draw();
+
+    dino.drawDino();
+
+    drawObstacles();
+
+    drawDebug();
+
+    if (game.isGameOver) {
+      drawStatus();
+      restart();
+    }
+  };
+
+  const isGameOver = () => game.isGameOver;
+
+  return {
+    handleDinoInput,
+    update,
+    draw,
+    isGameOver,
+  };
 };
 
 module.exports = {
   createGame,
-  updateGame,
-  restartGame,
 };

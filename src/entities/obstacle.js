@@ -1,9 +1,7 @@
 const r = require("raylib");
 
-let textures;
-
 const loadTextures = () => {
-  textures = {
+  return {
     cactus: r.LoadTexture("./src/assets/cactus.png"),
     cactusPair: r.LoadTexture("./src/assets/cactus_pair.png"),
   };
@@ -12,6 +10,7 @@ const loadTextures = () => {
 const createObstacle = (x, ground) => {
   const width = r.GetRandomValue(16, 32);
   const height = r.GetRandomValue(32, 48);
+  let textures = loadTextures();
 
   const shape = {
     x,
