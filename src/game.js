@@ -1,7 +1,11 @@
 const r = require("raylib");
 
 const { createDino } = require("./entities/dino.js");
-const { createObstacle, updateObstacles } = require("./entities/obstacle.js");
+const {
+  createObstacle,
+  updateObstacles,
+  loadTextures,
+} = require("./entities/obstacle.js");
 const { createGround } = require("./entities/ground.js");
 const { isRestartButtonClicked } = require("./inputs.js");
 const { createBackground } = require("./entities/background.js");
@@ -25,12 +29,12 @@ const createGame = (screen) => {
     },
   );
 
-  let background = createBackground(screen, ground);
+  const background = createBackground(screen, ground);
+  const textures = loadTextures();
 
-  let dino = createDino(100, ground, 32, 64, r.DARKGREEN, -700);
+  const dino = createDino(100, ground, 32, 64, r.DARKGREEN, -700);
 
-  let obstacles = [createObstacle(screen.width, ground)];
-  // loadTextures();
+  const obstacles = [createObstacle(screen.width, ground, textures)];
 
   const game = {
     isGameOver: false,
@@ -70,7 +74,7 @@ const createGame = (screen) => {
 
     dino.update(gravity, deltaTime);
 
-    updateObstacles(obstacles, deltaTime, game);
+    updateObstacles(obstacles, deltaTime, game, textures);
   };
 
   const reset = () => {

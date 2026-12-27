@@ -7,10 +7,9 @@ const loadTextures = () => {
   };
 };
 
-const createObstacle = (x, ground) => {
+const createObstacle = (x, ground, textures) => {
   const width = r.GetRandomValue(16, 32);
   const height = r.GetRandomValue(32, 48);
-  let textures = loadTextures();
 
   const shape = {
     x,
@@ -73,15 +72,16 @@ const createObstacle = (x, ground) => {
   };
 };
 
-const addObstacle = (obstacles) => {
+const addObstacle = (obstacles, textures) => {
   const lastObstacle = obstacles.at(-1);
 
   const nextX = lastObstacle.getNextX();
 
-  obstacles.push(createObstacle(nextX, lastObstacle.ground));
+  obstacles.push(createObstacle(nextX, lastObstacle.ground, textures));
 };
 
-const updateObstacles = (obstacles, deltaTime, game) => {
+const updateObstacles = (obstacles, deltaTime, game, textures) => {
+  console.log(obstacles);
   for (const obstacle of obstacles) {
     obstacle.update(deltaTime);
   }
@@ -89,7 +89,7 @@ const updateObstacles = (obstacles, deltaTime, game) => {
   const lastObstacle = obstacles.at(-1);
 
   if (lastObstacle.shouldCreateNew()) {
-    addObstacle(obstacles);
+    addObstacle(obstacles, textures);
   }
 
   const firstObstacle = obstacles[0];
